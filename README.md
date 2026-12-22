@@ -72,44 +72,24 @@ study-tutor-mlx/
 
 ---
 
-## Quick Start (Reproduce Locally on Apple Silicon)
+![Local MLX Study Tutor UI](demo.png)
+
+## Requirements
+* **Hardware:** Apple Silicon Mac (M1 / M2 / M3 / M4 / M5 / M6) with **16 GB+ Unified Memory** recommended
+* **Software:** macOS + Python 3.10+ (installs everything inside an isolated `.venv` — nothing permanent)
+
+## Try It Yourself (3 Commands)
 
 ```bash
-# 1. Create and activate an isolated Python virtual environment
-python3 -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
+# 1. Clone the repository
+git clone [https://github.com/akshaj-karthikeyan/mlx-study-tutor.git](https://github.com/akshaj-karthikeyan/mlx-study-tutor.git)
+cd mlx-study-tutor
 
-# 2. Validate and split the dataset (80% train / 10% valid / 10% test)
-python3 prepare_dataset.py
+# 2. Set up the isolated environment and launch the chat UI
+bash setup.sh
 
-# 3. Run 4-bit QLoRA fine-tuning
-caffeinate -i mlx_lm.lora \
-  --model mlx-community/Qwen3-4B-Instruct-2507-4bit \
-  --train \
-  --data ./data \
-  --batch-size 1 \
-  --grad-accumulation-steps 4 \
-  --num-layers 8 \
-  --max-seq-length 1024 \
-  --grad-checkpoint \
-  --learning-rate 1e-5 \
-  --iters 150 \
-  --steps-per-report 10 \
-  --steps-per-eval 25 \
-  --val-batches -1 \
-  --save-every 50 \
-  --adapter-path ./adapters
-
-# 4. Permanently fuse the LoRA adapters into a standalone 4-bit model
-mlx_lm.fuse \
-  --model mlx-community/Qwen3-4B-Instruct-2507-4bit \
-  --adapter-path ./adapters \
-  --save-path ./fused_tutor_4bit
-
-# 5. Launch the 100% offline Streamlit study UI (with LaTeX math rendering)
-streamlit run app.py
+# 3. (Optional, ~5-10 min) Fine-tune & fuse your own Socratic tutor locally
+bash train.sh
 ```
 
 ---
