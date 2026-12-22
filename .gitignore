@@ -1,0 +1,19 @@
+# Isolated Python virtual environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local MLX weights, LoRA adapters, and fused models (too large for GitHub)
+adapters/
+adapters_test/
+fused_tutor_4bit/
+fused_tutor_fp16/
+*.safetensors
+*.gguf
+*.bin
+*.npz
+
+# macOS clutter and local secrets
+.DS_Store
+.env
