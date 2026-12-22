@@ -1,6 +1,6 @@
 # Local MLX AP & CS Study Tutor
 
-A lightweight, 100% offline AI study tutor fine-tuned locally on Apple Silicon using Apple's **MLX** framework (`mlx-lm`) and **4-bit QLoRA**.
+A lightweight, 100% offline AI study tutor fine-tuned locally on Apple Silicon using Apple's **MLX** framework (`mlx-lm`) and **4-bit QLoRA**, served through a local **Streamlit** chat interface with live Markdown and LaTeX math rendering.
 
 Built as a hands-on ML engineering side project to turn unstructured STEM class notes (AP Calculus BC, Precalculus, AP Physics 1, Python, and AP CSA Java) into structured Markdown flashcards and deliver **Socratic hints** that guide problem-solving without spoiling the final answer.
 
@@ -57,6 +57,8 @@ Training processed **56,137 tokens** across 150 iterations. Validation loss decr
 
 ```text
 study-tutor-mlx/
+├── app.py               # Offline Streamlit chat UI with live LaTeX & Markdown rendering
+├── requirements.txt     # Python dependencies (mlx-lm[train], streamlit)
 ├── add_example.py       # Interactive CLI to append multi-line notes/code as valid JSONL
 ├── remove_example.py    # Numbered preview CLI to inspect and safely delete JSONL lines
 ├── prepare_dataset.py   # JSON schema & length validator + deterministic 80/10/10 splitter
@@ -70,22 +72,14 @@ study-tutor-mlx/
 
 ---
 
-## Dataset Pipeline
-Every example uses the `mlx-lm` chat JSONL schema anchored by a single consistent `system` prompt:
-* **30 curated examples** spanning AP Calculus BC, Precalculus, AP Physics 1, Python, and AP CSA Java.
-* **Data ingestion scripts (`add_example.py` & `remove_example.py`):** Allow pasting raw multi-line notes, code blocks, and LaTeX directly into Terminal while Python's `json.dumps()` handles escaping automatically.
-* **Validation & splitting (`prepare_dataset.py`):** Checks JSON syntax, turn roles, system-prompt consistency, and character length before deterministically splitting (`seed=42`) into train, validation, and test files.
-
----
-
-## Quick Start (Reproduce Locally)
+## Quick Start (Reproduce Locally on Apple Silicon)
 
 ```bash
 # 1. Create and activate an isolated Python virtual environment
 python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
-pip install "mlx-lm[train]"
+pip install -r requirements.txt
 
 # 2. Validate and split the dataset (80% train / 10% valid / 10% test)
 python3 prepare_dataset.py
@@ -114,16 +108,13 @@ mlx_lm.fuse \
   --adapter-path ./adapters \
   --save-path ./fused_tutor_4bit
 
-# 5. Chat 100% offline
-HF_HUB_OFFLINE=1 mlx_lm.chat \
-  --model ./fused_tutor_4bit \
-  --max-tokens 1024 \
-  --system-prompt "You are a Personal Study & AP/CS Tutor. When given raw notes, convert them into clean, structured Markdown flashcards. When given a STEM or coding problem, use the Socratic method: guide the student step-by-step with targeted hints and never give away the final answer or complete fixed code immediately."
+# 5. Launch the 100% offline Streamlit study UI (with LaTeX math rendering)
+streamlit run app.py
 ```
 
 ---
 
 ## Engineering Takeaways & Next Improvements
 * **Memory efficiency on Apple Silicon:** Combining 4-bit quantization, gradient checkpointing, and batch accumulation kept peak RAM at **4.290 GB**—proving local LLM fine-tuning doesn't require cloud GPUs or 64 GB workstations.
+* **LaTeX post-processing for local UI:** Added regex normalization in `app.py` to convert `[ ... ]` / `\(...\)` delimiters and trim whitespace inside `$...$` blocks so equations render cleanly in Streamlit.
 * **Sequence-length truncation insight:** During training, `mlx-lm` flagged one long example at **1,161 tokens** (truncated to the 1,024-token cap). A clear next step is splitting denser multi-card note blocks into smaller chunks so zero tokens are clipped.
-* **Future expansion:** Adding multi-turn Socratic follow-up dialogues (2–3 back-and-forth hints per problem) and benchmarking fused model outputs across more held-out AP free-response questions.
