@@ -1,13 +1,19 @@
 import os
 import re
+from pathlib import Path
 import streamlit as st
 
-os.environ["HF_HUB_OFFLINE"] = "1"
+FUSED_DIR = Path("./fused_tutor_4bit")
+ADAPTER_DIR = Path("./adapters")
+BASE_MODEL = "mlx-community/Qwen3-4B-Instruct-2507-4bit"
+
+# Stay strictly offline when the local fused model is present
+if FUSED_DIR.exists():
+    os.environ["HF_HUB_OFFLINE"] = "1"
 
 from mlx_lm import load, stream_generate
 from mlx_lm.sample_utils import make_sampler
 
-MODEL_PATH = "./fused_tutor_4bit"
 SYSTEM_PROMPT = (
     "You are a Personal Study & AP/CS Tutor. When given raw notes, convert them "
     "into clean, structured Markdown flashcards. When given a STEM or coding "
@@ -17,7 +23,7 @@ SYSTEM_PROMPT = (
 
 st.set_page_config(page_title="Local MLX Study Tutor", page_icon="📚")
 st.title("📚 Local MLX AP/CS Study Tutor")
-st.caption("Running 100% offline on Apple Silicon")
+st.caption("Running locally on Apple Silicon via MLX")
 
 
 def fix_latex(text: str) -> str:
@@ -30,16 +36,26 @@ def fix_latex(text: str) -> str:
 
 @st.cache_resource
 def load_tutor():
-    return load(MODEL_PATH)
+    if FUSED_DIR.exists():
+        model, tokenizer = load(str(FUSED_DIR))
+        return model, tokenizer, "Fused Fine-Tuned Tutor (Offline)"
+    if (ADAPTER_DIR / "adapters.safetensors").exists():
+        model, tokenizer = load(BASE_MODEL, adapter_path=str(ADAPTER_DIR))
+        return model, tokenizer, "Base Model + LoRA Adapters"
+    model, tokenizer = load(BASE_MODEL)
+    return model, tokenizer, "Base Model (Untrained Fallback)"
 
+
+model, tokenizer, mode_label = load_tutor()
+sampler = make_sampler(temp=0.3)
 
 with st.sidebar:
+    st.markdown(f"**Active Model:** `{mode_label}`")
+    if "Fallback" in mode_label:
+        st.info("Tip: Run `bash train.sh` in Terminal to fine-tune and fuse your own Socratic tutor.")
     if st.button("Reset Conversation"):
         st.session_state.messages = [{"role": "system", "content": SYSTEM_PROMPT}]
         st.rerun()
-
-model, tokenizer = load_tutor()
-sampler = make_sampler(temp=0.3)
 
 if "messages" not in st.session_state:
     st.session_state.messages = [{"role": "system", "content": SYSTEM_PROMPT}]
