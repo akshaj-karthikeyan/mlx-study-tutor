@@ -1,5 +1,3 @@
-# Local MLX Study Tutor
-
 <img width="1338" height="3002" alt="demo" src="https://github.com/user-attachments/assets/e3ddc588-cd7c-4359-9d1e-96036df4e623" />
 
 A lightweight, 100% offline AI study tutor fine-tuned locally on Apple Silicon using Apple's **MLX** framework (`mlx-lm`) and **4-bit QLoRA**, served through a local **Streamlit** chat interface with live Markdown and LaTeX math rendering.
