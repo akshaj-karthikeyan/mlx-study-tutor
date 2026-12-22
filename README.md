@@ -72,7 +72,7 @@ study-tutor-mlx/
 
 ---
 
-![Local MLX Study Tutor UI](demo.png)
+<img width="1338" height="3002" alt="demo" src="https://github.com/user-attachments/assets/e3ddc588-cd7c-4359-9d1e-96036df4e623" />
 
 ## Requirements
 * **Hardware:** Apple Silicon Mac (M1 / M2 / M3 / M4 / M5 / M6) with **16 GB+ Unified Memory** recommended
