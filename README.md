@@ -1,4 +1,4 @@
-# Local MLX AP & CS Study Tutor
+# Local MLX Study Tutor
 
 A lightweight, 100% offline AI study tutor fine-tuned locally on Apple Silicon using Apple's **MLX** framework (`mlx-lm`) and **4-bit QLoRA**.
 
