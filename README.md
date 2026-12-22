@@ -91,6 +91,8 @@ bash setup.sh
 bash train.sh
 ```
 
+> **Skip Training (Fastest Option):** Want to try my exact 150-step fine-tuned tutor immediately without waiting ~5–10 minutes for `bash train.sh`? Download `tutor-lora-adapter.zip` from the [**v1.0 Release**](https://github.com/akshaj-karthikeyan/mlx-study-tutor/releases/latest), unzip it into an `adapters/` folder inside the project directory, and run `bash setup.sh` — `app.py` will automatically detect and load the trained LoRA adapters.
+
 ---
 
 ## Engineering Takeaways & Next Improvements
